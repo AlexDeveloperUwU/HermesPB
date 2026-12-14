@@ -1,0 +1,4 @@
+name: passbolt
+version: 0.1.0
+description: "Secret source: resolves env vars from Passbolt resources through the passbolt CLI."
+author: "AlexDeveloperUwU"
