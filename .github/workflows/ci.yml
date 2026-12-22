@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plugin
+      - uses: actions/checkout@v7
+        with:
+          repository: NousResearch/hermes-agent
+          path: hermes
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Lint
+        run: |
+          uvx ruff check plugin
+          uvx ruff format --check plugin
+      - name: Install Hermes
+        working-directory: hermes
+        run: |
+          uv sync --frozen --no-dev --python 3.14
+          uv pip install pytest
+      - name: Hermes conformance kit and plugin tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/hermes
+        run: hermes/.venv/bin/python -m pytest plugin/tests
